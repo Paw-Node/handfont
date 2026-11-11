@@ -55,10 +55,15 @@ oversized marker leads. A sheet scanned sideways or upside down still works.
 ## Development
 
 ```bash
-npm run dev          # http://localhost:3000
+npm run dev          # http://localhost:3000/handfont
 npm run build
 npm run lint
 ```
+
+The app is served from a sub-path, not the root of its domain. `BASE_PATH` in
+`src/lib/base-path.ts` is the single source of truth: `next.config.ts` hands it
+to `basePath`, which covers routing, `next/link` and the `/_next` assets, and
+anything that builds a URL by hand goes through `withBasePath`.
 
 ## Tests
 
@@ -77,3 +82,15 @@ fontconfig rather than by opentype.js.
 
 Artifacts land in `$TMPDIR/handfont-verify` if you want to look at the
 flattened scans or rendered specimens.
+
+## Deployment
+
+Publishing a GitHub release builds the image and pushes it to
+`ghcr.io/paw-node/handfont`, tagged with the release tag and the commit SHA.
+The image is a Next.js standalone build on `node:24-slim`, listening on port
+3000 as a non-root user.
+
+It runs on the PawNode k3s clusters under Argo CD, at
+<https://dev.pawnode.co/handfont> and <https://pawnode.co/handfont>. Manifests
+live in `apps/web/handfont/` in `pawnode-kubernetes-dev` and
+`pawnode-kubernetes-prod`; bump the image tag there to deploy a release.
