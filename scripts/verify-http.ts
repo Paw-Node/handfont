@@ -2,12 +2,14 @@
  * Integration check against a running server.
  *
  *   npm run start
- *   npx tsx scripts/verify-http.ts [baseUrl]
+ *   npx tsx scripts/verify-http.ts [origin]
  */
 
+import { BASE_PATH } from '../src/lib/base-path';
 import { distort, renderAllPages } from './synthetic';
 
-const BASE = process.argv[2] ?? 'http://localhost:3000';
+const ORIGIN = process.argv[2] ?? 'http://localhost:3000';
+const BASE = `${ORIGIN}${BASE_PATH}`;
 
 interface Check {
   label: string;

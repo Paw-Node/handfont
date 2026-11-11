@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { withBasePath } from '@/lib/base-path';
 import { PAGE_COUNT } from '@/lib/layout';
 
 interface PageReport {
@@ -92,7 +93,7 @@ export function FontMaker() {
     });
 
     try {
-      const response = await fetch('/api/process', { method: 'POST', body });
+      const response = await fetch(withBasePath('/api/process'), { method: 'POST', body });
       const payload = await response.json();
 
       if (!response.ok) {
@@ -121,7 +122,7 @@ export function FontMaker() {
           boxes will not line up.
         </p>
         <a
-          href="/api/template"
+          href={withBasePath('/api/template')}
           className="inline-flex h-11 w-fit items-center rounded-full bg-zinc-900 px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
         >
           Download the template
