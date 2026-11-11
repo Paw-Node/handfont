@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "handfont — turn your handwriting into a font",
+  title: "handfont - turn your handwriting into a font",
   description:
     "Print a template, fill in the boxes by hand, scan it back, and download a TrueType font of your own handwriting.",
 };
