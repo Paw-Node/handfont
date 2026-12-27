@@ -5,11 +5,9 @@
  *   npx tsx scripts/verify-http.ts [origin]
  */
 
-import { BASE_PATH } from '../src/lib/base-path';
 import { distort, renderAllPages } from './synthetic';
 
 const ORIGIN = process.argv[2] ?? 'http://localhost:3000';
-const BASE = `${ORIGIN}${BASE_PATH}`;
 
 interface Check {
   label: string;
@@ -38,14 +36,14 @@ async function checkRoot(): Promise<void> {
   const response = await fetch(`${ORIGIN}/`);
 
   check(
-    'root leads to the app',
-    response.redirected && response.status === 200 && new URL(response.url).pathname === BASE_PATH,
+    'root is the app',
+    response.status === 200 && !response.redirected,
     `${response.status} ${response.url}`,
   );
 }
 
 async function checkTemplate(): Promise<void> {
-  const response = await fetch(`${BASE}/api/template`);
+  const response = await fetch(`${ORIGIN}/api/template`);
   const body = new Uint8Array(await response.arrayBuffer());
   const magic = String.fromCharCode(...body.subarray(0, 4));
 
@@ -74,7 +72,7 @@ async function checkProcess(label: string, sheets: Buffer[], minGlyphs: number):
   });
 
   const started = Date.now();
-  const response = await fetch(`${BASE}/api/process`, { method: 'POST', body: form });
+  const response = await fetch(`${ORIGIN}/api/process`, { method: 'POST', body: form });
   const payload = await response.json();
   const elapsed = Date.now() - started;
 
@@ -106,13 +104,13 @@ async function checkProcess(label: string, sheets: Buffer[], minGlyphs: number):
 async function checkRejections(): Promise<void> {
   const empty = new FormData();
   empty.set('name', 'Nothing');
-  const noFiles = await fetch(`${BASE}/api/process`, { method: 'POST', body: empty });
+  const noFiles = await fetch(`${ORIGIN}/api/process`, { method: 'POST', body: empty });
   check('rejects an upload with no sheets', noFiles.status === 400, String(noFiles.status));
 
   const wrongType = new FormData();
   wrongType.set('name', 'Bad');
   wrongType.set('page-0', new Blob(['not an image'], { type: 'text/plain' }), 'notes.txt');
-  const badType = await fetch(`${BASE}/api/process`, { method: 'POST', body: wrongType });
+  const badType = await fetch(`${ORIGIN}/api/process`, { method: 'POST', body: wrongType });
   check('rejects a non-image sheet', badType.status === 415, String(badType.status));
 
   const noise = new FormData();
@@ -122,7 +120,7 @@ async function checkRejections(): Promise<void> {
     new Blob([new Uint8Array(64 * 64).fill(255)], { type: 'image/png' }),
     'blank.png',
   );
-  const unreadable = await fetch(`${BASE}/api/process`, { method: 'POST', body: noise });
+  const unreadable = await fetch(`${ORIGIN}/api/process`, { method: 'POST', body: noise });
   check(
     'rejects an unreadable scan',
     unreadable.status >= 400 && unreadable.status < 500,
@@ -131,7 +129,7 @@ async function checkRejections(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  console.log(`testing ${BASE}`);
+  console.log(`testing ${ORIGIN}`);
 
   await checkRoot();
   await checkTemplate();

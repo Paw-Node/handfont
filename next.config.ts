@@ -1,14 +1,6 @@
 import type { NextConfig } from "next";
 
-import { BASE_PATH } from "./src/lib/base-path";
-
 const nextConfig: NextConfig = {
-  basePath: BASE_PATH,
-  // On a domain of its own the root has no page, so send visitors to the app.
-  // Temporary, because browsers would remember a permanent one for the domain.
-  redirects: async () => [
-    { source: '/', destination: BASE_PATH, basePath: false, permanent: false },
-  ],
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
