@@ -63,7 +63,9 @@ npm run lint
 The app is served from a sub-path, not the root of its domain. `BASE_PATH` in
 `src/lib/base-path.ts` is the single source of truth: `next.config.ts` hands it
 to `basePath`, which covers routing, `next/link` and the `/_next` assets, and
-anything that builds a URL by hand goes through `withBasePath`.
+anything that builds a URL by hand goes through `withBasePath`. A visitor who
+opens the root is redirected to the sub-path, for when the app has a domain of
+its own.
 
 ## Tests
 
