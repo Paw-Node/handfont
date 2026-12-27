@@ -34,6 +34,16 @@ function tableTags(font: Uint8Array): string[] {
   return tags;
 }
 
+async function checkRoot(): Promise<void> {
+  const response = await fetch(`${ORIGIN}/`);
+
+  check(
+    'root leads to the app',
+    response.redirected && response.status === 200 && new URL(response.url).pathname === BASE_PATH,
+    `${response.status} ${response.url}`,
+  );
+}
+
 async function checkTemplate(): Promise<void> {
   const response = await fetch(`${BASE}/api/template`);
   const body = new Uint8Array(await response.arrayBuffer());
@@ -123,6 +133,7 @@ async function checkRejections(): Promise<void> {
 async function main(): Promise<void> {
   console.log(`testing ${BASE}`);
 
+  await checkRoot();
   await checkTemplate();
 
   const flat = await renderAllPages();
