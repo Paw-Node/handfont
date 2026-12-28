@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The vendored Kitsune deploy action:
+    ".github/actions/**",
   ]),
 ]);
 
