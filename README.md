@@ -80,15 +80,15 @@ flattened scans or rendered specimens.
 
 ## Deployment
 
-Publishing a GitHub release builds the image and pushes it to
-`ghcr.io/paw-node/handfont`, tagged with the release tag and the commit SHA.
-The image is a Next.js standalone build on `node:24-slim`, listening on port
-3000 as a non-root user.
+Publishing a GitHub release builds the image, pushes it to
+`ghcr.io/paw-node/handfont` tagged with the release tag, and deploys it to the
+`handfont` service on [Kitsune](https://kitsune.pawnode.co), where it runs at
+<https://handfont.apps.pawnode.co>. The image is a Next.js standalone build on
+`node:24-slim`, listening on port 3000 as a non-root user.
 
-It runs on the PawNode k3s clusters under Argo CD, at
-<https://dev.pawnode.co/handfont> and <https://pawnode.co/handfont>. Manifests
-live in `apps/web/handfont/` in `pawnode-kubernetes-dev` and
-`pawnode-kubernetes-prod`; bump the image tag there to deploy a release.
+A pull request from a branch of this repository gets a preview of its own on
+Kitsune, and the preview is removed when the pull request closes.
 
-Both route only `/handfont` to the app, so they need an image up to `v0.1.1`.
-Later ones serve the app from the root and need a domain of their own.
+Both workflows use the action in `.github/actions/kitsune-deploy`, which comes
+from the panel's Downloads page, and need the repository secret
+`KITSUNE_TOKEN`.
